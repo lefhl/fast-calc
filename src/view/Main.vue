@@ -152,17 +152,17 @@ const copyOrder = () => {
     text += `${text ? '\n\n' : ''}Заказ по Mallakto:\n`
     text += mallakto.map((el) => `${el.title} ${el.count}`).join('\n')
   }
-  copyTextToClipboard(text, !window.matchMedia('(max-width: 600px)').matches)
+  copyTextToClipboard(text)
 }
 
 const clearOrder = () => {
   basket.value.all.forEach((el) => (el.count = 0))
 }
 
-async function copyTextToClipboard(text: string, showSuccessNotification = true) {
+async function copyTextToClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text)
-    if (showSuccessNotification) {
+    if (!window.matchMedia('(max-width: 600px)').matches) {
       ElNotification(SUCCESS_COPY_MESSAGE)
     }
   } catch {
