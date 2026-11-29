@@ -41,16 +41,7 @@
           </div>
         </dl>
         <div class="basket-actions">
-          <el-button
-            tag="a"
-            type="primary"
-            :icon="Promotion"
-            :href="telegramShareUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Отправить заказ в Tg</el-button
-          >
-          <el-button plain type="primary" :icon="CopyDocument" @click="copyOrder"
+          <el-button type="primary" :icon="CopyDocument" @click="copyOrder"
             >Копировать заказ</el-button
           >
           <el-button text type="danger" :icon="Delete" @click="clearOrder"
@@ -133,7 +124,7 @@
 
 <script setup lang="ts">
 import { ElNotification } from 'element-plus'
-import { CopyDocument, Delete, Promotion } from '@element-plus/icons-vue'
+import { CopyDocument, Delete } from '@element-plus/icons-vue'
 import { FAIL_COPY_MESSAGE, SUCCESS_COPY_MESSAGE } from './__shared/utils/common.utils'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import { storeToRefs } from 'pinia'
@@ -150,7 +141,7 @@ const groups = computed(() =>
 )
 const weightFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 })
 
-const orderText = computed(() => {
+const copyOrder = () => {
   const { hood, mallakto } = basket.value
   let text = ''
   if (hood.length) {
@@ -161,18 +152,7 @@ const orderText = computed(() => {
     text += `${text ? '\n\n' : ''}Заказ по Mallakto:\n`
     text += mallakto.map((el) => `${el.title} ${el.count}`).join('\n')
   }
-  return text
-})
-
-const telegramShareUrl = computed(() => {
-  const shareUrl = new URL('https://t.me/share/url')
-  shareUrl.searchParams.set('url', new URL(import.meta.env.BASE_URL, window.location.origin).href)
-  shareUrl.searchParams.set('text', orderText.value)
-  return shareUrl.href
-})
-
-const copyOrder = () => {
-  copyTextToClipboard(orderText.value)
+  copyTextToClipboard(text)
 }
 
 const clearOrder = () => {
