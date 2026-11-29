@@ -92,20 +92,4 @@ const activeNames = ref([]) // По умолчанию открыта перва
 .faq p + p {
   margin-top: 6px;
 }
-
-.local-accent-link {
-  /* Всегда используем главный акцентный цвет Element Plus */
-  color: var(--el-color-primary);
-  text-decoration: none;
-  font-weight: 500; /* Немного плотности, чтобы текст выделялся */
-  transition: opacity 0.2s ease;
-}
-
-/* Эффект при наведении (hover) и фокусе (focus) */
-.local-accent-link:hover,
-.local-accent-link:focus {
-  /* Вместо изменения цвета делаем ссылку чуть-чуть прозрачнее или добавляем подчеркивание */
-  opacity: 0.8;
-  text-decoration: underline;
-}
 </style>

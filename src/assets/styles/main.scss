@@ -42,3 +42,25 @@ img {
   display: block;
   max-width: 100%;
 }
+
+.faq a.local-accent-link,
+.basket-page .basket-info a {
+  color: #27594b;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #668f80;
+  text-underline-offset: 0.18em;
+
+  &:hover,
+  &:focus-visible {
+    color: #173c34;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #356c5d;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}

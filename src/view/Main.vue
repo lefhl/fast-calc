@@ -291,10 +291,6 @@ const copyValyeInside = async (e: Event) => {
 .basket-info {
   max-width: 720px;
   margin-top: 20px;
-
-  a {
-    color: #27594b;
-  }
 }
 
 .basket-empty p {
