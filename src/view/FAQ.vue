@@ -64,10 +64,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const activeNames = ref([]) // По умолчанию открыта первая панель
+const activeNames = ref(['1', '2', '3'])
 </script>
 
 <style scoped>
+.faq {
+  margin-top: 16px;
+}
+
 .faq :deep(.el-collapse-item__header),
 .faq :deep(.el-collapse-item__content) {
   padding-inline: clamp(12px, 2.5vw, 24px);
