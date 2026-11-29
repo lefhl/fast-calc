@@ -11,8 +11,18 @@
               <img :src="`images/${good.image}`" alt="" width="52" height="52" />
               <div class="basket-item__name">
                 <strong>{{ good.title }}</strong>
-                <span>{{ good.weigth }} г · {{ good.count }} шт.</span>
+                <span>{{ good.weigth }} г</span>
               </div>
+              <el-input-number
+                class="basket-item__quantity"
+                :model-value="good.count"
+                :aria-label="`Количество: ${good.title}`"
+                :min="0"
+                :max="100"
+                :step="1"
+                step-strictly
+                @update:model-value="(count: number | undefined) => { if (count != null) good.count = count }"
+              />
               <strong class="basket-item__price">
                 {{ formatNumberToAmount((good.price + (good.comission ?? 0)) * good.count) }}
               </strong>
@@ -245,6 +255,7 @@ const copyValyeInside = async (e: Event) => {
 }
 
 .basket-item__name {
+  grid-column: 2 / -1;
   display: grid;
   gap: 2px;
   overflow-wrap: anywhere;
@@ -253,6 +264,18 @@ const copyValyeInside = async (e: Event) => {
     color: #4e6258;
     font-size: 13px;
   }
+}
+
+.basket-item img {
+  grid-row: span 2;
+}
+
+.basket-item__quantity {
+  width: 108px;
+}
+
+.basket-item__price {
+  justify-self: end;
 }
 
 .basket-item__price,
