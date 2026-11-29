@@ -12,7 +12,7 @@
         <span class="tofu-ornament"></span>
       </div>
       <p class="winter-deadline">
-        Приём заказов до <time datetime="2026-11-30T12:00:00+03:00">30 ноября, 12:00 МСК</time>
+        Приём заказов до <time datetime="2026-11-30T12:00:00+03:00">30 ноября, 12:00</time>
       </p>
     </div>
 

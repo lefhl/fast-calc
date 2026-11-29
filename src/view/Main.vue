@@ -8,7 +8,7 @@
           <h2>{{ group.name }}</h2>
           <ul class="basket-items">
             <li v-for="good in group.goods" :key="good.title" class="basket-item">
-              <img :src="`images/${good.image}`" alt="" width="52" height="52" />
+              <img :src="`images/${good.image}`" alt="" width="72" height="72" />
               <div class="basket-item__name">
                 <strong>{{ good.title }}</strong>
                 <span>{{ good.weigth }} г</span>
@@ -220,7 +220,11 @@ const copyValyeInside = async (e: Event) => {
 
 .basket-groups {
   display: grid;
-  gap: 16px;
+  gap: 12px;
+
+  .basket-panel {
+    padding-block: 10px;
+  }
 }
 
 .basket-panel {
@@ -232,32 +236,33 @@ const copyValyeInside = async (e: Event) => {
 }
 
 .basket-items {
-  margin-top: 8px;
+  margin-top: 4px;
   list-style: none;
 }
 
 .basket-item {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding-block: 10px;
+  gap: 4px 10px;
+  padding-block: 6px;
 
   & + & {
     border-top: 1px solid #e6eee9;
   }
 
   img {
+    grid-row: span 2;
     object-fit: contain;
     border-radius: 6px;
-    background: #f4f7f5;
+    background: #edf4ef;
   }
 }
 
 .basket-item__name {
   grid-column: 2 / -1;
   display: grid;
-  gap: 2px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 
   span {
@@ -266,12 +271,8 @@ const copyValyeInside = async (e: Event) => {
   }
 }
 
-.basket-item img {
-  grid-row: span 2;
-}
-
 .basket-item__quantity {
-  width: 108px;
+  width: min(108px, 100%);
 }
 
 .basket-item__price {
@@ -343,13 +344,13 @@ const copyValyeInside = async (e: Event) => {
   }
 
   .basket-item {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    gap: 8px;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    column-gap: 8px;
     font-size: 14px;
 
     img {
-      width: 40px;
-      height: 40px;
+      width: 64px;
+      height: 64px;
     }
   }
 }
