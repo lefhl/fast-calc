@@ -54,6 +54,13 @@
           <el-button type="primary" :icon="CopyDocument" @click="copyOrder"
             >Копировать заказ</el-button
           >
+          <aside class="pickup-reminder" aria-label="Проверка заказа при получении">
+            <strong>При получении проверьте заказ</strong>
+            <p>
+              Перед уходом сверьте товары и их количество со своей строкой в таблице закупки.
+              Если что-то не совпадает, скажите об этом на месте.
+            </p>
+          </aside>
           <el-button text type="danger" :icon="Delete" @click="clearOrder"
             >Очистить заказ</el-button
           >
@@ -309,6 +316,20 @@ const copyValyeInside = async (e: Event) => {
   :deep(.el-button) {
     min-height: 44px;
     margin: 0;
+  }
+}
+
+.pickup-reminder {
+  padding: 10px 12px;
+  border: 1px solid #e4c88e;
+  border-radius: 8px;
+  background: #fff5df;
+  color: #5b3c14;
+  font-size: 14px;
+  line-height: 1.5;
+
+  p {
+    margin: 4px 0 0;
   }
 }
 
