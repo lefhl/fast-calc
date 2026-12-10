@@ -1,9 +1,88 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { seiseiOnly } from '@/purchase'
 import type { Good } from '@/types/goods'
 
 export const useGoodsStore = defineStore('goodsStore', () => {
-  const mallaktoGoods = ref<Good[]>([
+  const seiseiGoods = ref<Good[]>([
+    {
+      title: 'Сейтан Сэйсей',
+      image: 'seysei/saysei_seitan.webp',
+      weigth: 250,
+      price: 180,
+      count: 0,
+      comission: 20,
+      description: {
+        text: 'Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан',
+        protein: 26,
+        fat: 1,
+        carbs: 5.8,
+        kcal: 136,
+      },
+    },
+    {
+      title: 'Сейтан Сэйсей копч',
+      image: 'seysei/saysei_seitan_smoked.webp',
+      weigth: 200,
+      price: 180,
+      count: 0,
+      comission: 20,
+      description: {
+        text: 'Свежий и копченый сейтан - одного состава, но второй при горячем копчении теряет часть воды, поэтому концентрация белка в нем немного больше. Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан.',
+        protein: 26,
+        fat: 1,
+        carbs: 5.8,
+        kcal: 136,
+      },
+    },
+    {
+      title: 'Сейтан Сэйсей x2',
+      image: 'seysei/saysei_seitan.webp',
+      weigth: 500,
+      price: 342,
+      count: 0,
+      comission: 30,
+      description: {
+        text: 'Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан',
+        protein: 26,
+        fat: 1,
+        carbs: 5.8,
+        kcal: 136,
+      },
+    },
+    {
+      title: 'Сейтан Сэйсей копч x2',
+      image: 'seysei/saysei_seitan_smoked.webp',
+      weigth: 400,
+      price: 342,
+      count: 0,
+      comission: 30,
+      description: {
+        text: 'Свежий и копченый сейтан - одного состава, но второй при горячем копчении теряет часть воды, поэтому концентрация белка в нем немного больше. Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан.',
+        protein: 26,
+        fat: 1,
+        carbs: 5.8,
+        kcal: 136,
+      },
+    },
+    {
+      title: 'Спаржа Сэйсей',
+      image: 'seysei/tofu-skin.jpg',
+      weigth: 200,
+      price: 370,
+      count: 0,
+      comission: 20,
+      description: {
+        text: 'Соевая спаржа фучжу, соевый соус, масло подсолнечное, кунжут, чеснок, соль, глутамат натрия, кориандр. Бережное копчение на ольховой щепе',
+        protein: 0,
+        fat: 0,
+        carbs: 0,
+        kcal: 0,
+      },
+    },
+  ])
+
+  const mallaktoCatalog = ref<Good[]>([
     {
       title: 'Тофу Классический',
       image: 'mallakto/tofu.webp',
@@ -67,82 +146,6 @@ export const useGoodsStore = defineStore('goodsStore', () => {
       count: 0,
       comission: 20,
     },
-    // Товары Сейсей скрыты для текущей закупки.
-    // {
-    //   title: 'Сейтан Сейсей',
-    //   image: 'seysei/saysei_seitan.webp',
-    //   weigth: 250,
-    //   price: 180,
-    //   count: 0,
-    //   comission: 20,
-    //   description: {
-    //     text: 'Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан',
-    //     protein: 26,
-    //     fat: 1,
-    //     carbs: 5.8,
-    //     kcal: 136,
-    //   },
-    // },
-    // {
-    //   title: 'Сейтан Сейсей копч',
-    //   image: 'seysei/saysei_seitan_smoked.webp',
-    //   weigth: 200,
-    //   price: 180,
-    //   count: 0,
-    //   comission: 20,
-    //   description: {
-    //     text: 'Свежий и копченый сейтан - одного состава, но второй при горячем копчении теряет часть воды, поэтому концентрация белка в нем немного больше. Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан.',
-    //     protein: 26,
-    //     fat: 1,
-    //     carbs: 5.8,
-    //     kcal: 136,
-    //   },
-    // },
-    // {
-    //   title: 'Сейтан Сейсей x2',
-    //   image: 'seysei/saysei_seitan.webp',
-    //   weigth: 500,
-    //   price: 342,
-    //   count: 0,
-    //   comission: 30,
-    //   description: {
-    //     text: 'Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан',
-    //     protein: 26,
-    //     fat: 1,
-    //     carbs: 5.8,
-    //     kcal: 136,
-    //   },
-    // },
-    // {
-    //   title: 'Сейтан Сейсей копч x2',
-    //   image: 'seysei/saysei_seitan_smoked.webp',
-    //   weigth: 400,
-    //   price: 342,
-    //   count: 0,
-    //   comission: 30,
-    //   description: {
-    //     text: 'Свежий и копченый сейтан - одного состава, но второй при горячем копчении теряет часть воды, поэтому концентрация белка в нем немного больше. Глютен (клейковина) пшеничный, 70% белка, соевый изолят, 90% белка, соль, сода, глутамат натрия, сахар, лук, чеснок, ксантанова камедь, каррагинан.',
-    //     protein: 26,
-    //     fat: 1,
-    //     carbs: 5.8,
-    //     kcal: 136,
-    //   },
-    // },
-    // {
-    //   title: 'Спаржа Сейсей',
-    //   image: 'seysei/tofu-skin.jpg',
-    //   weigth: 200,
-    //   price: 270,
-    //   count: 0,
-    //   comission: 20,
-    //   description: {
-    //     text: 'Соевая спаржа фучжу, соевый соус, масло подсолнечное, кунжут, чеснок, соль, глутамат натрия, кориандр. Бережное копчение на ольховой щепе',
-    //     protein: 0,
-    //     fat: 0,
-    //     carbs: 0,
-    //     kcal: 0,
-    //   },
-    // },
     {
       title: 'Тофу-чечил "Кыр сосичка"',
       image: 'mallakto/kyr-sosichka.webp',
@@ -307,7 +310,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     // },
   ])
 
-  const hoodGoods = ref<Good[]>([
+  const hoodCatalog = ref<Good[]>([
     {
       title: 'Кантучини вес (кратно 100 гр)',
       image: 'hood/cookie.webp',
@@ -520,6 +523,11 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     ...vegSkladSpecial.value,
   ])
+
+  const mallaktoGoods = computed(() =>
+    seiseiOnly ? seiseiGoods.value : [...mallaktoCatalog.value, ...seiseiGoods.value],
+  )
+  const hoodGoods = computed(() => (seiseiOnly ? [] : hoodCatalog.value))
 
   const allGoods = computed(() => mallaktoGoods.value.concat(hoodGoods.value))
 

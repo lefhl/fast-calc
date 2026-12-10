@@ -1,3 +1,4 @@
+import { seiseiOnly } from '@/purchase'
 import { createRouter, createWebHashHistory } from 'vue-router'
 
 const router = createRouter({
@@ -16,11 +17,9 @@ const router = createRouter({
       path: '/mallakto',
       component: () => import('@/view/Mallakto.vue'),
     },
-    {
-      name: 'Hood',
-      path: '/hood',
-      component: () => import('@/view/Hood.vue'),
-    },
+    seiseiOnly
+      ? { name: 'Hood', path: '/hood', redirect: { name: 'Mallakto' } }
+      : { name: 'Hood', path: '/hood', component: () => import('@/view/Hood.vue') },
     {
       name: 'Faq',
       path: '/faq',

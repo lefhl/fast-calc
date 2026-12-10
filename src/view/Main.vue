@@ -72,8 +72,8 @@
       <h2>Корзина пуста</h2>
       <p>Выбери товары в каталоге, чтобы собрать заказ.</p>
       <div class="empty-links">
-        <router-link :to="{ name: 'Mallakto' }">Mallakto</router-link>
-        <router-link :to="{ name: 'Hood' }">HOOD</router-link>
+        <router-link :to="{ name: 'Mallakto' }">{{ catalogLabel }}</router-link>
+        <router-link v-if="!seiseiOnly" :to="{ name: 'Hood' }">HOOD</router-link>
       </div>
     </section>
 
@@ -120,21 +120,27 @@
         </span>
       </p>
 
-      <h2 class="mt-24 mb-16">Актуальные таблицы по закупкам (27.11–06.12.2026)</h2>
-      <div class="df fxdc aifs">
-        <a
-          class="inline-block"
-          href="https://docs.google.com/spreadsheets/d/12M4B3AHwuW8uREqw10xPLhiTZMRYQG67G9c3x1HJrBo/edit?gid=0#gid=0"
-          target="_blank"
-          >Mallakto + Сэйсей</a
-        >
-        <a
-          class="inline-block mt-16"
-          href="https://docs.google.com/spreadsheets/d/1S5eNAKmol73G1Czca0FlN7JQIRcng-ZQyWPCdPw2RKk/edit?gid=0#gid=0"
-          target="_blank"
-          >Hood</a
-        >
-      </div>
+      <template v-if="seiseiOnly">
+        <h2 class="mt-24 mb-16">Таблица закупки</h2>
+        <a :href="seiseiSheetUrl" target="_blank" rel="noopener">Сэйсей</a>
+      </template>
+      <template v-else>
+        <h2 class="mt-24 mb-16">Актуальные таблицы по закупкам (27.11–06.12.2026)</h2>
+        <div class="df fxdc aifs">
+          <a
+            class="inline-block"
+            href="https://docs.google.com/spreadsheets/d/12M4B3AHwuW8uREqw10xPLhiTZMRYQG67G9c3x1HJrBo/edit?gid=0#gid=0"
+            target="_blank"
+            >Mallakto + Сэйсей</a
+          >
+          <a
+            class="inline-block mt-16"
+            href="https://docs.google.com/spreadsheets/d/1S5eNAKmol73G1Czca0FlN7JQIRcng-ZQyWPCdPw2RKk/edit?gid=0#gid=0"
+            target="_blank"
+            >Hood</a
+          >
+        </div>
+      </template>
     </section>
   </main>
 </template>
@@ -143,6 +149,7 @@
 import { ElNotification } from 'element-plus'
 import { CopyDocument, Delete } from '@element-plus/icons-vue'
 import { FAIL_COPY_MESSAGE, SUCCESS_COPY_MESSAGE } from './__shared/utils/common.utils'
+import { catalogLabel, seiseiOnly, seiseiSheetUrl } from '@/purchase'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
@@ -152,7 +159,7 @@ const { basket, totalSum, totalWeigth, totalComission } = storeToRefs(useGoodsSt
 
 const groups = computed(() =>
   [
-    { name: 'Mallakto', goods: basket.value.mallakto },
+    { name: catalogLabel, goods: basket.value.mallakto },
     { name: 'HOOD', goods: basket.value.hood },
   ].filter((group) => group.goods.length),
 )
@@ -166,7 +173,7 @@ const copyOrder = () => {
     text += hood.map((el) => `${el.title} ${el.count}`).join('\n')
   }
   if (mallakto.length) {
-    text += `${text ? '\n\n' : ''}Заказ по Mallakto:\n`
+    text += `${text ? '\n\n' : ''}Заказ по ${catalogLabel}:\n`
     text += mallakto.map((el) => `${el.title} ${el.count}`).join('\n')
   }
   copyTextToClipboard(text)

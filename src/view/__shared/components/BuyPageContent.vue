@@ -1,7 +1,7 @@
 <template>
   <div class="catalog-search">
     <label for="catalog-query">Поиск по каталогу</label>
-    <input id="catalog-query" v-model="query" type="search" placeholder="Например, тофу 1 кг" />
+    <input id="catalog-query" v-model="query" type="search" placeholder="Название товара" />
   </div>
   <div v-if="filteredGoods.length" class="grid">
     <Card v-for="item in filteredGoods" :key="item.title" v-bind="item" v-model="item.count"></Card>
@@ -22,7 +22,7 @@ const goods = defineModel<Good[]>('goods', { required: true })
 const query = ref('')
 
 const normalize = (value: string) =>
-  value.toLowerCase().replaceAll('ё', 'е').replace(/(\d)\s+(кг|г(?=\s|$))/gu, '$1$2')
+  value.toLowerCase().replaceAll('ё', 'е').replaceAll('э', 'е').replace(/(\d)\s+(кг|г(?=\s|$))/gu, '$1$2')
 
 const filteredGoods = computed(() => {
   const terms = normalize(query.value.trim()).split(/\s+/u).filter(Boolean)

@@ -1,8 +1,8 @@
 <template>
   <header class="header">
     <nav class="navigation" aria-label="Разделы закупки">
-      <router-link :to="{ name: 'Mallakto' }">Mallakto</router-link>
-      <router-link :to="{ name: 'Hood' }">HOOD</router-link>
+      <router-link :to="{ name: 'Mallakto' }">{{ catalogLabel }}</router-link>
+      <router-link v-if="!seiseiOnly" :to="{ name: 'Hood' }">HOOD</router-link>
       <router-link :to="{ name: 'Main' }">
         Корзина<span v-if="totalItemsCount"> · {{ totalItemsCount }}</span>
       </router-link>
@@ -12,6 +12,7 @@
 </template>
 
 <script lang="ts" setup>
+import { catalogLabel, seiseiOnly } from '@/purchase'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import { storeToRefs } from 'pinia'
 

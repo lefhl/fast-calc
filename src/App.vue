@@ -11,7 +11,7 @@
       <div class="winter-banner" :style="bannerStyle" aria-hidden="true">
         <span class="tofu-ornament"></span>
       </div>
-      <p class="winter-deadline">
+      <p v-if="!seiseiOnly" class="winter-deadline">
         Приём заказов до <time datetime="2026-11-30T12:00:00+03:00">30 ноября, 12:00</time>
       </p>
     </div>
@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { seiseiOnly } from '@/purchase'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'

@@ -1,5 +1,5 @@
 <template>
-  <BuyPageContent v-model:goods="mallaktoGoods" />
+  <BuyPageContent :goods="mallaktoGoods" />
 </template>
 
 <script setup lang="ts">
