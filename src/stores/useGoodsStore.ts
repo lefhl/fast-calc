@@ -69,7 +69,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
       title: 'Спаржа Сэйсей',
       image: 'seysei/tofu-skin.jpg',
       weigth: 200,
-      price: 370,
+      price: 270,
       count: 0,
       comission: 20,
       description: {
