@@ -1,0 +1,1 @@
+import{b as e,bt as t,f as n,z as r}from"./_plugin-vue_export-helper-2QT74eyY.js";import{n as i}from"./index-BXbEdYvW.js";import{t as a}from"./BuyPageContent-BNa0FFF9.js";var o=e({__name:`Hood`,setup(e){let{hoodGoods:o}=i();return(e,i)=>(r(),n(a,{goods:t(o)},null,8,[`goods`]))}});export{o as default};
