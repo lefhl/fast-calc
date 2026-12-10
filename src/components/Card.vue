@@ -16,7 +16,7 @@
 
       <footer class="footer">
         <div class="quantity-control">
-          <el-input-number v-model="count" :min="0" :step="1" step-strictly :max="100" />
+          <el-input-number v-model="count" :min="0" :step="1" step-strictly :max="maxQuantity ?? 100" />
           <span v-if="(count ?? 0) > 0" class="santa-hat" aria-hidden="true"></span>
         </div>
         <a v-if="link" class="card-link" :href="link" target="_blank"> На сайт </a>
@@ -79,6 +79,7 @@ type Props = {
   price: number
   weigth: number
   comission?: number
+  maxQuantity?: number
   description?: GoodDetails
 }
 

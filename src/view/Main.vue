@@ -18,7 +18,7 @@
                 :model-value="good.count"
                 :aria-label="`Количество: ${good.title}`"
                 :min="0"
-                :max="100"
+                :max="good.maxQuantity ?? 100"
                 :step="1"
                 step-strictly
                 @update:model-value="(count: number | undefined) => { if (count != null) good.count = count }"

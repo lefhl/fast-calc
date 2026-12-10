@@ -70,6 +70,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
       image: 'seysei/tofu-skin.jpg',
       weigth: 200,
       price: 270,
+      maxQuantity: 2,
       count: 0,
       comission: 20,
       description: {
