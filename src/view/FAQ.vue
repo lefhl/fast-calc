@@ -25,7 +25,6 @@
             >Группа в Телеграм</a
           >
         </p>
-        <p>График работы сб и вс с 13:00 до 21:00 раз в две недели (19-20.09, 03-04.10 и т.д.)</p>
         <figure class="warehouse-route">
           <figcaption>Как пройти до Вегсклада</figcaption>
           <video controls playsinline preload="none" aria-label="Как пройти до Вегсклада">
