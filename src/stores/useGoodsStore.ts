@@ -534,7 +534,9 @@ export const useGoodsStore = defineStore('goodsStore', () => {
           ...seiseiGoods.value,
         ],
   )
-  const hoodGoods = computed(() => (seiseiOnly ? [] : hoodCatalog.value))
+  const hoodGoods = computed(() =>
+    seiseiOnly ? [] : hoodCatalog.value.filter((good) => good.title !== 'Икра черная Vegan'),
+  )
 
   const allGoods = computed(() => mallaktoGoods.value.concat(hoodGoods.value))
 
