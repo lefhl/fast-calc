@@ -11,9 +11,6 @@
       <div class="winter-banner" :style="bannerStyle" aria-hidden="true">
         <span class="tofu-ornament"></span>
       </div>
-      <p class="winter-deadline">
-        Приём заказов до <time datetime="2026-12-15T12:00:00+03:00">15 декабря, 12:00</time>
-      </p>
     </div>
 
     <router-view />
