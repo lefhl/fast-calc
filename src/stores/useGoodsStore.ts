@@ -526,7 +526,13 @@ export const useGoodsStore = defineStore('goodsStore', () => {
   ])
 
   const mallaktoGoods = computed(() =>
-    seiseiOnly ? seiseiGoods.value : [...mallaktoCatalog.value, ...seiseiGoods.value],
+    seiseiOnly
+      ? seiseiGoods.value
+      : [
+          // Глазированные сырки Mallakto не участвуют в текущей закупке.
+          ...mallaktoCatalog.value.filter((good) => !good.title.startsWith('Глазированный сырок ')),
+          ...seiseiGoods.value,
+        ],
   )
   const hoodGoods = computed(() => (seiseiOnly ? [] : hoodCatalog.value))
 
