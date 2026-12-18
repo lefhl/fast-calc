@@ -8,7 +8,13 @@
         class="stock-label"
         :class="{ 'stock-label--low': stock.remaining <= 3 }"
       >
-        Осталось <strong>{{ stock.remaining }} из {{ stock.limit }}</strong>
+        <span v-if="sharedStock">
+          Общий остаток <strong>{{ sharedStock.remaining }} из {{ sharedStock.limit }}</strong>
+        </span>
+        <span v-else>Осталось <strong>{{ stock.remaining }} из {{ stock.limit }}</strong></span>
+        <span v-if="classicStock" class="stock-label__secondary">
+          Обычный Сэйсей <strong>{{ classicStock.remaining }} из {{ classicStock.limit }}</strong>
+        </span>
       </span>
     </div>
     <div class="content">
@@ -89,6 +95,8 @@ type Props = {
   comission?: number
   maxQuantity?: number
   stock?: StockLimit
+  sharedStock?: StockLimit
+  classicStock?: StockLimit
   description?: GoodDetails
 }
 
@@ -120,9 +128,8 @@ const isDialogOpen = ref(false)
   z-index: 1;
   inset-block-start: 8px;
   inset-inline-start: 8px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
+  display: grid;
+  gap: 2px;
   padding: 4px 8px;
   border: 1px solid var(--card-border);
   border-radius: 8px;
@@ -131,6 +138,10 @@ const isDialogOpen = ref(false)
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
+}
+
+.stock-label__secondary {
+  font-size: 0.6875rem;
 }
 
 .stock-label--low {
