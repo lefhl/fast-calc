@@ -1,4 +1,11 @@
-import { fetchSeiseiStock, stockEndpoint, stockForGroup, type SeiseiStock } from '@/seiseiStock'
+import {
+  fetchSeiseiStock,
+  stockEndpoint,
+  stockForGroup,
+  unitsPerPack,
+  usesClassicLimit,
+  type SeiseiStock,
+} from '@/seiseiStock'
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { seiseiOnly } from '@/purchase'
@@ -8,7 +15,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
   const seiseiGoods = ref<Good[]>([
     {
       title: 'Сейтан Сэйсей',
-      stockGroup: 'singles',
+      stockGroup: 'classic',
       image: 'seysei/saysei_seitan.webp',
       weigth: 250,
       price: 180,
@@ -24,7 +31,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Сейтан Сэйсей копч',
-      stockGroup: 'singles',
+      stockGroup: 'smoked',
       image: 'seysei/saysei_seitan_smoked.webp',
       weigth: 200,
       price: 180,
@@ -40,7 +47,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Сейтан Сэйсей x2',
-      stockGroup: 'doubles',
+      stockGroup: 'classicDouble',
       image: 'seysei/saysei_seitan.webp',
       weigth: 500,
       price: 342,
@@ -56,7 +63,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Сейтан Сэйсей копч x2',
-      stockGroup: 'doubles',
+      stockGroup: 'smokedDouble',
       image: 'seysei/saysei_seitan_smoked.webp',
       weigth: 400,
       price: 342,
@@ -566,16 +573,20 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     if (!group || !stockEndpoint) return perOrder
     if (!stock.value || stockStatus.value !== 'ready') return 0
 
-    const otherGoods = seiseiGoods.value.filter((item) => item.stockGroup && item.title !== good.title)
-    const singles = otherGoods.reduce((sum, item) => sum + (item.stockGroup === 'singles' ? item.count : 0), 0)
-    const doubles = otherGoods.reduce((sum, item) => sum + (item.stockGroup === 'doubles' ? item.count : 0), 0)
-    const total = stock.value.total.remaining - singles - 2 * doubles
-    const remaining = {
-      singles: Math.min(stock.value.singles.remaining - singles, total),
-      doubles: Math.floor(total / 2),
-      asparagus: stock.value.asparagus.remaining,
+    if (group === 'asparagus') return Math.min(perOrder, stock.value.asparagus.remaining)
+
+    let totalRemaining = stock.value.total.remaining
+    let classicRemaining = stock.value.classic.remaining
+    for (const item of seiseiGoods.value) {
+      const otherGroup = item.stockGroup
+      if (!otherGroup || otherGroup === 'asparagus' || item.title === good.title) continue
+      const pieces = item.count * unitsPerPack(otherGroup)
+      totalRemaining -= pieces
+      if (usesClassicLimit(otherGroup)) classicRemaining -= pieces
     }
-    return Math.max(0, Math.min(perOrder, remaining[group]))
+
+    const remaining = usesClassicLimit(group) ? Math.min(totalRemaining, classicRemaining) : totalRemaining
+    return Math.max(0, Math.min(perOrder, Math.floor(remaining / unitsPerPack(group))))
   }
 
   function setQuantity(good: Good, count: number | undefined) {
@@ -631,6 +642,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     hoodGoods,
     allGoods,
     vegSkladSpecial,
+    stock,
     stockStatus,
     refreshStock,
     availability,

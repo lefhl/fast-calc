@@ -18,6 +18,8 @@
       :model-value="item.count"
       :max-quantity="Math.max(item.count, store.quantityLimit(item))"
       :stock="store.availability(item)"
+      :shared-stock="item.stockGroup && item.stockGroup !== 'asparagus' ? store.stock?.total : undefined"
+      :classic-stock="usesClassicLimit(item.stockGroup) ? store.stock?.classic : undefined"
       @update:model-value="store.setQuantity(item, $event)"
     />
   </div>
@@ -29,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { stockEnabled } from '@/seiseiStock'
+import { stockEnabled, usesClassicLimit } from '@/seiseiStock'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import type { Good } from '@/types/goods'
 import { computed, ref } from 'vue'

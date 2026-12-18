@@ -1,11 +1,11 @@
 export type StockLimit = { remaining: number; limit: number }
 export type SeiseiStock = {
   total: StockLimit
-  singles: StockLimit
+  classic: StockLimit
   asparagus: StockLimit
 }
 
-export type StockGroup = 'singles' | 'doubles' | 'asparagus'
+export type StockGroup = 'classic' | 'classicDouble' | 'smoked' | 'smokedDouble' | 'asparagus'
 
 export const stockEndpoint = import.meta.env.VITE_SEISEI_STOCK_URL?.trim()
 export const stockEnabled = Boolean(stockEndpoint)
@@ -25,22 +25,28 @@ export async function fetchSeiseiStock(url: string): Promise<SeiseiStock> {
   })
   if (!response.ok) throw new Error('Stock request failed')
   const data = await response.json()
-  if (!isStockLimit(data?.total) || !isStockLimit(data.singles) || !isStockLimit(data.asparagus)) {
+  // The deployed Apps Script uses the original JSON key for the classic limit.
+  const classic = data?.singles
+  if (!isStockLimit(data?.total) || !isStockLimit(classic) || !isStockLimit(data.asparagus)) {
     throw new Error('Stock data is invalid')
   }
-  return data
+  return { total: data.total, classic, asparagus: data.asparagus }
+}
+
+export function usesClassicLimit(group: StockGroup | undefined) {
+  return group === 'classic' || group === 'classicDouble'
+}
+
+export function unitsPerPack(group: StockGroup) {
+  return group === 'classicDouble' || group === 'smokedDouble' ? 2 : 1
 }
 
 export function stockForGroup(stock: SeiseiStock, group: StockGroup): StockLimit {
   if (group === 'asparagus') return stock.asparagus
-  if (group === 'doubles') {
-    return {
-      remaining: Math.floor(stock.total.remaining / 2),
-      limit: Math.floor(stock.total.limit / 2),
-    }
-  }
-  return {
-    remaining: Math.min(stock.singles.remaining, stock.total.remaining),
-    limit: Math.min(stock.singles.limit, stock.total.limit),
-  }
+
+  const { total, classic } = stock
+  const units = unitsPerPack(group)
+  const remaining = usesClassicLimit(group) ? Math.min(total.remaining, classic.remaining) : total.remaining
+  const limit = usesClassicLimit(group) ? Math.min(total.limit, classic.limit) : total.limit
+  return { remaining: Math.floor(remaining / units), limit: Math.floor(limit / units) }
 }
