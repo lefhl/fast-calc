@@ -494,7 +494,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
       },
     },
     {
-      title: 'сыр "Вега-Классика" VEGALIZE на вес кратно 100 гр',
+      title: 'сыр VEGALIZE на вес кратно 100 гр',
       image: 'hood/vegalize.webp',
       weigth: 100,
       price: 70,
