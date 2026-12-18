@@ -1,3 +1,4 @@
+import { fetchSeiseiStock, stockEndpoint, stockForGroup, type SeiseiStock } from '@/seiseiStock'
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { seiseiOnly } from '@/purchase'
@@ -7,6 +8,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
   const seiseiGoods = ref<Good[]>([
     {
       title: 'Сейтан Сэйсей',
+      stockGroup: 'singles',
       image: 'seysei/saysei_seitan.webp',
       weigth: 250,
       price: 180,
@@ -22,6 +24,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Сейтан Сэйсей копч',
+      stockGroup: 'singles',
       image: 'seysei/saysei_seitan_smoked.webp',
       weigth: 200,
       price: 180,
@@ -37,6 +40,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Сейтан Сэйсей x2',
+      stockGroup: 'doubles',
       image: 'seysei/saysei_seitan.webp',
       weigth: 500,
       price: 342,
@@ -52,6 +56,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Сейтан Сэйсей копч x2',
+      stockGroup: 'doubles',
       image: 'seysei/saysei_seitan_smoked.webp',
       weigth: 400,
       price: 342,
@@ -67,6 +72,7 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     },
     {
       title: 'Спаржа Сэйсей',
+      stockGroup: 'asparagus',
       image: 'seysei/tofu-skin.jpg',
       weigth: 200,
       price: 270,
@@ -525,6 +531,58 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     ...vegSkladSpecial.value,
   ])
 
+  const stock = ref<SeiseiStock>()
+  const stockStatus = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  let stockRequest: Promise<boolean> | undefined
+
+  function refreshStock() {
+    if (!stockEndpoint) return Promise.resolve(true)
+    if (stockRequest) return stockRequest
+
+    if (stockStatus.value !== 'ready') stockStatus.value = 'loading'
+    stockRequest = fetchSeiseiStock(stockEndpoint)
+      .then((data) => {
+        stock.value = data
+        stockStatus.value = 'ready'
+        return true
+      })
+      .catch(() => {
+        stockStatus.value = 'error'
+        return false
+      })
+      .finally(() => {
+        stockRequest = undefined
+      })
+    return stockRequest
+  }
+
+  function availability(good: Good) {
+    if (stock.value && good.stockGroup) return stockForGroup(stock.value, good.stockGroup)
+  }
+
+  function quantityLimit(good: Good) {
+    const perOrder = good.maxQuantity ?? 100
+    const group = good.stockGroup
+    if (!group || !stockEndpoint) return perOrder
+    if (!stock.value || stockStatus.value !== 'ready') return 0
+
+    const otherGoods = seiseiGoods.value.filter((item) => item.stockGroup && item.title !== good.title)
+    const singles = otherGoods.reduce((sum, item) => sum + (item.stockGroup === 'singles' ? item.count : 0), 0)
+    const doubles = otherGoods.reduce((sum, item) => sum + (item.stockGroup === 'doubles' ? item.count : 0), 0)
+    const total = stock.value.total.remaining - singles - 2 * doubles
+    const remaining = {
+      singles: Math.min(stock.value.singles.remaining - singles, total),
+      doubles: Math.floor(total / 2),
+      asparagus: stock.value.asparagus.remaining,
+    }
+    return Math.max(0, Math.min(perOrder, remaining[group]))
+  }
+
+  function setQuantity(good: Good, count: number | undefined) {
+    if (count == null || !Number.isSafeInteger(count) || count < 0) return
+    good.count = Math.min(count, Math.max(good.count, quantityLimit(good)))
+  }
+
   const mallaktoGoods = computed(() =>
     seiseiOnly
       ? seiseiGoods.value
@@ -573,6 +631,11 @@ export const useGoodsStore = defineStore('goodsStore', () => {
     hoodGoods,
     allGoods,
     vegSkladSpecial,
+    stockStatus,
+    refreshStock,
+    availability,
+    quantityLimit,
+    setQuantity,
 
     totalItemsCount,
     basket,

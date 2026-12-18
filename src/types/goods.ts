@@ -1,3 +1,5 @@
+import type { StockGroup } from '@/seiseiStock'
+
 export type Good = {
   title: string
   image: string
@@ -7,6 +9,7 @@ export type Good = {
   price: number
   count: number
   maxQuantity?: number
+  stockGroup?: StockGroup
   comission?: number
 }
 
