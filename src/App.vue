@@ -22,15 +22,33 @@
 </template>
 
 <script setup lang="ts">
+import { stockEnabled } from '@/seiseiStock'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { formatNumberToAmount } from './view/__shared/utils/amount.utils'
 import AppHeader from './view/__shared/components/AppHeader.vue'
 
 const route = useRoute()
-const { totalItemsCount, totalSum, totalComission } = storeToRefs(useGoodsStore())
+const store = useGoodsStore()
+const { totalItemsCount, totalSum, totalComission } = storeToRefs(store)
+const watchesStock = computed(() => route.name === 'Mallakto' || route.name === 'Main')
+
+watch(watchesStock, (active, _, onCleanup) => {
+  if (!active || !stockEnabled) return
+
+  const refresh = () => {
+    if (!document.hidden) void store.refreshStock()
+  }
+  refresh()
+  const timer = window.setInterval(refresh, 30_000)
+  document.addEventListener('visibilitychange', refresh)
+  onCleanup(() => {
+    window.clearInterval(timer)
+    document.removeEventListener('visibilitychange', refresh)
+  })
+}, { immediate: true })
 const isCatalog = computed(() => route.name === 'Mallakto' || route.name === 'Hood')
 const showMobileBasket = computed(() => isCatalog.value && totalItemsCount.value > 0)
 

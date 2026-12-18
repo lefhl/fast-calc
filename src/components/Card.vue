@@ -3,6 +3,13 @@
     <div class="img-wrapper">
       <img :src="`images/${image}`" alt="" />
       <span class="photo-snowflake" aria-hidden="true">❄</span>
+      <span
+        v-if="stock"
+        class="stock-label"
+        :class="{ 'stock-label--low': stock.remaining <= 3 }"
+      >
+        Осталось <strong>{{ stock.remaining }} из {{ stock.limit }}</strong>
+      </span>
     </div>
     <div class="content">
       <h4 class="mt-4 mb-4">{{ title }}</h4>
@@ -68,6 +75,7 @@
 </template>
 
 <script setup lang="ts">
+import type { StockLimit } from '@/seiseiStock'
 import type { GoodDetails } from '@/types/goods'
 import { formatNumberToAmount } from '@/view/__shared/utils/amount.utils'
 import { ref } from 'vue'
@@ -80,6 +88,7 @@ type Props = {
   weigth: number
   comission?: number
   maxQuantity?: number
+  stock?: StockLimit
   description?: GoodDetails
 }
 
@@ -104,6 +113,30 @@ const isDialogOpen = ref(false)
     height: 100%;
     margin: 0 auto;
   }
+}
+
+.stock-label {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: #f0f6f2;
+  color: var(--card-accent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.stock-label--low {
+  border-color: #d6b67a;
+  background: #fbf1dd;
+  color: #684716;
 }
 
 .card {

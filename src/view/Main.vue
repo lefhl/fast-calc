@@ -18,10 +18,10 @@
                 :model-value="good.count"
                 :aria-label="`Количество: ${good.title}`"
                 :min="0"
-                :max="good.maxQuantity ?? 100"
+                :max="Math.max(good.count, store.quantityLimit(good))"
                 :step="1"
                 step-strictly
-                @update:model-value="(count: number | undefined) => { if (count != null) good.count = count }"
+                @update:model-value="store.setQuantity(good, $event)"
               />
               <strong class="basket-item__price">
                 {{ formatNumberToAmount((good.price + (good.comission ?? 0)) * good.count) }}
@@ -51,7 +51,7 @@
           </div>
         </dl>
         <div class="basket-actions">
-          <el-button type="primary" :icon="CopyDocument" @click="copyOrder"
+          <el-button type="primary" :icon="CopyDocument" :loading="copyingOrder" @click="copyOrder"
             >Копировать заказ</el-button
           >
           <aside class="pickup-reminder" aria-label="Проверка заказа при получении">
@@ -150,12 +150,15 @@ import { ElNotification } from 'element-plus'
 import { CopyDocument, Delete } from '@element-plus/icons-vue'
 import { FAIL_COPY_MESSAGE, SUCCESS_COPY_MESSAGE } from './__shared/utils/common.utils'
 import { catalogLabel, seiseiOnly, seiseiSheetUrl } from '@/purchase'
+import { stockEnabled } from '@/seiseiStock'
 import { useGoodsStore } from '@/stores/useGoodsStore'
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { formatNumberToAmount } from './__shared/utils/amount.utils'
 
-const { basket, totalSum, totalWeigth, totalComission } = storeToRefs(useGoodsStore())
+const store = useGoodsStore()
+const { basket, totalSum, totalWeigth, totalComission } = storeToRefs(store)
+const copyingOrder = ref(false)
 
 const groups = computed(() =>
   [
@@ -165,7 +168,7 @@ const groups = computed(() =>
 )
 const weightFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 })
 
-const copyOrder = () => {
+const orderText = () => {
   const { hood, mallakto } = basket.value
   let text = ''
   if (hood.length) {
@@ -176,19 +179,60 @@ const copyOrder = () => {
     text += `${text ? '\n\n' : ''}Заказ по ${catalogLabel}:\n`
     text += mallakto.map((el) => `${el.title} ${el.count}`).join('\n')
   }
-  copyTextToClipboard(text)
+  return text
+}
+
+async function copyOrder() {
+  if (copyingOrder.value) return
+  if (!stockEnabled || !basket.value.all.some((good) => good.stockGroup)) {
+    await copyTextToClipboard(orderText())
+    return
+  }
+
+  copyingOrder.value = true
+  let stockError = ''
+  const checkedText = async () => {
+    const refreshed = await store.refreshStock()
+    if (!refreshed) {
+      stockError = 'Не удалось проверить остатки Сэйсей. Попробуйте ещё раз.'
+    } else if (basket.value.all.some((good) => good.count > store.quantityLimit(good))) {
+      stockError = 'Остатки изменились. Уменьшите количество товаров Сэйсей в корзине.'
+    } else if (!basket.value.all.length) {
+      stockError = 'Корзина пуста.'
+    }
+    if (stockError) throw new Error(stockError)
+    return orderText()
+  }
+
+  try {
+    if (typeof ClipboardItem === 'function' && navigator.clipboard?.write) {
+      // Start the clipboard operation while the click is still active.
+      const content = checkedText().then((text) => new Blob([text], { type: 'text/plain' }))
+      void content.catch(() => {})
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': content })])
+      notifyOrderCopied()
+    } else {
+      await copyTextToClipboard(await checkedText())
+    }
+  } catch {
+    ElNotification(stockError ? { message: stockError, type: 'warning' } : FAIL_COPY_MESSAGE)
+  } finally {
+    copyingOrder.value = false
+  }
 }
 
 const clearOrder = () => {
   basket.value.all.forEach((el) => (el.count = 0))
 }
 
+function notifyOrderCopied() {
+  if (!window.matchMedia('(max-width: 600px)').matches) ElNotification(SUCCESS_COPY_MESSAGE)
+}
+
 async function copyTextToClipboard(text: string) {
   try {
     await navigator.clipboard.writeText(text)
-    if (!window.matchMedia('(max-width: 600px)').matches) {
-      ElNotification(SUCCESS_COPY_MESSAGE)
-    }
+    notifyOrderCopied()
   } catch {
     ElNotification(FAIL_COPY_MESSAGE)
   }
