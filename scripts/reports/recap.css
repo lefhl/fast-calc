@@ -1,0 +1,92 @@
+.recap-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 42rem;
+}
+
+.recap-controls label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 700;
+}
+
+.recap-controls input, .recap-controls select { min-width: 0; }
+
+.recap-status { color: var(--quiet); margin-block: .65rem; }
+
+.recap-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: 16rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--forest);
+  background: #e9eddd;
+  overflow-wrap: anywhere;
+}
+
+.recap-card::before,
+.recap-card::after {
+  position: absolute;
+  z-index: -1;
+  right: -5rem;
+  top: -8rem;
+  width: clamp(12rem, 40vw, 25rem);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 45%;
+  content: "";
+  opacity: .17;
+  transform: rotate(-25deg);
+}
+
+.recap-card::after { transform: translate(-14%, 20%) rotate(23deg); }
+.recap-card[data-step="0"] { background: var(--forest); color: #f3f7e9; }
+.recap-card[data-step="1"] { background: var(--lime); }
+.recap-card[data-step="2"] { background: #f4e5d6; }
+.recap-card[data-step="3"] { background: #e0ecea; }
+
+#recap-name {
+  margin-bottom: 1.3rem;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+#recap-card-title { font-size: 1rem; font-weight: 700; }
+
+#recap-card-value {
+  margin-block: .35rem;
+  font: 500 clamp(2.3rem, 7vw, 5.1rem)/1.02 var(--display);
+  letter-spacing: -.04em;
+}
+
+#recap-card-caption { max-width: 47ch; }
+.recap-actions, .recap-navigation { display: flex; align-items: center; gap: .65rem; }
+.recap-actions { margin-top: .65rem; justify-content: space-between; flex-wrap: wrap; }
+.recap-navigation { flex-wrap: wrap; }
+
+.recap-actions button, .recap-person-button {
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--forest);
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.recap-actions button:disabled { opacity: .5; cursor: default; }
+.recap-actions button:hover:not(:disabled), .recap-person-button:hover { background: var(--lime); }
+.recap-person-button { margin-top: .7rem; }
+.recap-jump { display: inline-block; margin: .5rem .65rem .5rem 0; color: var(--forest); font-weight: 700; }
+
+@media (max-width: 480px) {
+  .recap-controls { grid-template-columns: 1fr; }
+  .recap-card { min-height: 15rem; }
+}
