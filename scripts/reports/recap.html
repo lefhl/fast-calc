@@ -2,13 +2,22 @@
   <div class="recap-shell">
     <div class="recap-chooser">
       <h2 id="recap-title" tabindex="-1">Твой год в закупках</h2>
-      <div class="recap-controls">
-        <label>Имя или ник
-          <input id="recap-search" type="search" autocomplete="off" placeholder="Найти себя">
-        </label>
-        <label>Участник
-          <select id="recap-person"></select>
-        </label>
+      <div class="recap-controls" id="recap-picker">
+        <button type="button" id="recap-person" role="combobox" aria-label="Участник"
+          aria-expanded="false" aria-haspopup="dialog" aria-controls="recap-menu">
+          <span id="recap-value">Выберите участника</span>
+        </button>
+        <button type="button" id="recap-clear" class="recap-cross" aria-label="Очистить выбор участника" hidden></button>
+        <dialog id="recap-menu" aria-label="Выбор участника" autofocus>
+          <div class="recap-sheet-heading">
+            <strong>Выберите участника</strong>
+            <button type="button" class="recap-cross" id="recap-close" aria-label="Закрыть"></button>
+          </div>
+          <input id="recap-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+            aria-label="Поиск по имени или нику" placeholder="Имя или @ник" aria-controls="recap-options">
+          <div id="recap-options" role="listbox" aria-label="Участники"></div>
+          <p id="recap-empty" role="status" hidden>Ничего не найдено</p>
+        </dialog>
       </div>
       <p id="recap-status" role="status"></p>
       <p id="recap-intro">Кому досталась сырковая корона? У кого в каждом заказе тофу? Выбери своё имя, чтобы открыть личную подборку за 2026 год.</p>
@@ -20,9 +29,9 @@
     </div>
     <div id="recap-actions" hidden>
       <div class="recap-navigation" role="group" aria-label="Карточки года">
-        <button type="button" id="recap-previous" aria-label="Предыдущая карточка">←</button>
+        <button type="button" id="recap-previous" aria-label="Предыдущая карточка"><span class="recap-arrow" aria-hidden="true"></span></button>
         <span id="recap-step"></span>
-        <button type="button" id="recap-next" aria-label="Следующая карточка">→</button>
+        <button type="button" id="recap-next" aria-label="Следующая карточка"><span class="recap-arrow" aria-hidden="true"></span></button>
       </div>
       <button type="button" id="recap-share" disabled>↓ Скачать PNG</button>
     </div>

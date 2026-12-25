@@ -4,8 +4,13 @@
   const participants = data.views.all.people
     .filter(person => stories.has(person.handle || person.name))
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+  const picker = get('recap-picker')
+  const trigger = get('recap-person')
+  const clear = get('recap-clear')
+  const menu = get('recap-menu')
   const search = get('recap-search')
-  const select = get('recap-person')
+  const options = get('recap-options')
+  const mobile = matchMedia('(max-width: 767px)')
   const status = get('recap-status')
   const canvas = get('recap-card')
   const chapters = get('recap-chapters')
@@ -19,6 +24,7 @@
   let name
   let step
   let touchStart
+  let activeOption
 
   function showCard(index) {
     const cards = selected?.cards ?? []
@@ -51,16 +57,24 @@
     }
   }
 
-  function choosePerson() {
-    selected = stories.get(select.value)
+  function choosePerson(person) {
+    selected = person && stories.get(person.handle || person.name)
+    name = person?.name
+    const value = get('recap-value')
+    value.textContent = person ? [name, person.handle].filter(Boolean).join(' · ') : 'Выберите участника'
+    value.toggleAttribute('data-selected', Boolean(person))
+    trigger.setAttribute('aria-label', person ? 'Участник, ' + value.textContent : 'Участник')
+    clear.hidden = !person
     chapters.replaceChildren()
     status.textContent = selected?.summary ?? ''
     if (selected) {
-      name = participants.find(person => (person.handle || person.name) === selected.key).name
       selected.cards.forEach((card, index) => {
         const link = document.createElement('button')
         link.type = 'button'
         link.textContent = card.nav
+        const arrow = document.createElement('span')
+        arrow.className = 'recap-arrow'
+        link.append(arrow)
         link.addEventListener('click', () => showCard(index))
         chapters.append(link)
       })
@@ -68,22 +82,125 @@
     showCard(0)
   }
 
-  function filterPeople(preserve) {
-    const term = normalize(search.value)
-    const visible = participants.filter(person =>
-      [person.name, person.handle, ...person.aliases].some(value => normalize(value || '').includes(term)))
-    const options = visible.map(person =>
-      new Option([person.name, person.handle].filter(Boolean).join(' · '), person.handle || person.name))
-    select.replaceChildren(new Option('Выберите участника', ''), ...options)
-    select.disabled = visible.length === 0
-    if (options.some(option => option.value === preserve)) select.value = preserve
-    else if (term && options.length === 1) select.selectedIndex = 1
-    choosePerson()
-    if (!visible.length) status.textContent = 'Участник с таким именем или ником не найден.'
+  function setActive(option, center = false) {
+    activeOption?.removeAttribute('data-active')
+    activeOption = option
+    if (!option) {
+      search.removeAttribute('aria-activedescendant')
+      return
+    }
+    option.setAttribute('data-active', '')
+    search.setAttribute('aria-activedescendant', option.id)
+    const top = option.offsetTop - options.offsetTop
+    const bottom = top + option.offsetHeight
+    if (center) options.scrollTop = top - (options.clientHeight - option.offsetHeight) / 2
+    else if (top < options.scrollTop) options.scrollTop = top
+    else if (bottom > options.scrollTop + options.clientHeight) options.scrollTop = bottom - options.clientHeight
   }
 
-  search.addEventListener('input', () => filterPeople(select.value))
-  select.addEventListener('change', choosePerson)
+  function filterPeople() {
+    const term = normalize(search.value)
+    const list = document.createDocumentFragment()
+    participants.forEach((person, index) => {
+      const labels = [person.name, person.handle, ...person.aliases]
+      if (!labels.some(label => normalize(label || '').includes(term))) return
+      const option = document.createElement('button')
+      option.type = 'button'
+      option.id = 'recap-option-' + index
+      option.tabIndex = -1
+      option.setAttribute('role', 'option')
+      option.setAttribute('aria-selected', String(selected?.key === (person.handle || person.name)))
+      option.textContent = person.name
+      if (person.handle) {
+        const nick = document.createElement('small')
+        nick.textContent = person.handle
+        option.append(nick)
+      }
+      option.addEventListener('click', () => {
+        closePicker()
+        choosePerson(person)
+      })
+      list.append(option)
+    })
+    options.replaceChildren(list)
+    get('recap-empty').hidden = Boolean(options.childElementCount)
+    const current = term ? null : options.querySelector('[aria-selected=true]')
+    setActive(current || options.firstElementChild, true)
+  }
+
+  function positionMenu() {
+    if (!menu.open || mobile.matches) return
+    const bounds = trigger.getBoundingClientRect()
+    const below = innerHeight - bounds.bottom
+    const above = below < 380 && bounds.top > below
+    menu.toggleAttribute('data-above', above)
+    menu.style.setProperty('--available-height', Math.max(150, (above ? bounds.top : below) - 16) + 'px')
+  }
+
+  function openPicker() {
+    if (menu.open) return
+    trigger.setAttribute('aria-expanded', 'true')
+    search.value = ''
+    if (mobile.matches) menu.showModal()
+    else menu.show()
+    positionMenu()
+    filterPeople()
+    if (!mobile.matches) search.focus({ preventScroll: true })
+  }
+
+  function closePicker(restoreFocus = true) {
+    if (!menu.open) return
+    menu.close()
+    trigger.setAttribute('aria-expanded', 'false')
+    search.value = ''
+    if (restoreFocus) trigger.focus({ preventScroll: true })
+  }
+
+  trigger.addEventListener('click', () => menu.open ? closePicker() : openPicker())
+  trigger.addEventListener('keydown', event => {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      openPicker()
+    }
+  })
+  search.addEventListener('input', filterPeople)
+  clear.addEventListener('click', () => {
+    closePicker()
+    choosePerson()
+    trigger.focus({ preventScroll: true })
+  })
+  get('recap-close').addEventListener('click', () => closePicker())
+  menu.addEventListener('cancel', event => {
+    event.preventDefault()
+    closePicker()
+  })
+  menu.addEventListener('keydown', event => {
+    if (event.isComposing) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closePicker()
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!activeOption) return
+      const down = event.key === 'ArrowDown'
+      setActive(down ? activeOption.nextElementSibling || options.firstElementChild
+        : activeOption.previousElementSibling || options.lastElementChild)
+    } else if (event.key === 'Enter' && (event.target === search || event.target === menu)) {
+      event.preventDefault()
+      activeOption?.click()
+    }
+  })
+  menu.addEventListener('click', event => {
+    if (event.target === menu && event.clientY < menu.getBoundingClientRect().top) closePicker()
+  })
+  document.addEventListener('pointerdown', event => {
+    if (!picker.contains(event.target)) closePicker(false)
+  })
+  document.addEventListener('focusin', event => {
+    if (!picker.contains(event.target)) closePicker(false)
+  })
+  mobile.addEventListener('change', () => closePicker())
+  window.addEventListener('resize', positionMenu)
   previous.addEventListener('click', () => showCard(step - 1))
   next.addEventListener('click', () => showCard(step + 1))
   canvas.addEventListener('touchstart', event => {
@@ -101,8 +218,7 @@
     if (!button && !event.target.closest('.recap-jump')) return
     event.preventDefault()
     if (button) {
-      search.value = ''
-      filterPeople(button.dataset.openRecap)
+      choosePerson(participants.find(person => (person.handle || person.name) === button.dataset.openRecap))
       if (!selected) status.textContent = 'У этого участника нет заказов за 2026 год.'
     }
     get('year-recap').scrollIntoView()
@@ -125,7 +241,7 @@
     }, 'image/png')
   })
 
-  filterPeople('')
+  choosePerson()
   Promise.all([document.fonts.load('700 44px Recap'), ...atlases.map(image => image.decode())])
     .then(() => {
       ready = true
