@@ -4,12 +4,6 @@
   const participants = data.views.all.people
     .filter(person => stories.has(person.handle || person.name))
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
-  const picker = get('recap-picker')
-  const trigger = get('recap-person')
-  const clear = get('recap-clear')
-  const menu = get('recap-menu')
-  const search = get('recap-search')
-  const options = get('recap-options')
   const mobile = matchMedia('(max-width: 767px)')
   const status = get('recap-status')
   const canvas = get('recap-card')
@@ -24,7 +18,6 @@
   let name
   let step
   let touchStart
-  let activeOption
 
   function showCard(index) {
     const cards = selected?.cards ?? []
@@ -60,11 +53,6 @@
   function choosePerson(person) {
     selected = person && stories.get(person.handle || person.name)
     name = person?.name
-    const value = get('recap-value')
-    value.textContent = person ? [name, person.handle].filter(Boolean).join(' · ') : 'Выберите участника'
-    value.toggleAttribute('data-selected', Boolean(person))
-    trigger.setAttribute('aria-label', person ? 'Участник, ' + value.textContent : 'Участник')
-    clear.hidden = !person
     chapters.replaceChildren()
     status.textContent = selected?.summary ?? ''
     if (selected) {
@@ -82,125 +70,212 @@
     showCard(0)
   }
 
-  function setActive(option, center = false) {
-    activeOption?.removeAttribute('data-active')
-    activeOption = option
-    if (!option) {
-      search.removeAttribute('aria-activedescendant')
-      return
+  function setupPicker({ picker, id, title, placeholder, entries, defaultKey, onSelect }) {
+    picker.replaceChildren(get('report-picker-template').content.cloneNode(true))
+    const trigger = picker.querySelector('.picker-trigger')
+    trigger.id = id === 'recap' ? 'recap-person' : id + '-trigger'
+    const value = picker.querySelector('.picker-value')
+    const clear = picker.querySelector('.picker-clear')
+    const menu = picker.querySelector('.picker-menu')
+    const close = picker.querySelector('.picker-close')
+    const search = picker.querySelector('.picker-search')
+    const options = picker.querySelector('.picker-options')
+    const empty = picker.querySelector('.picker-empty')
+    for (const [suffix, element] of Object.entries({ value, clear, menu, close, search, options, empty })) {
+      element.id = id + '-' + suffix
     }
-    option.setAttribute('data-active', '')
-    search.setAttribute('aria-activedescendant', option.id)
-    const top = option.offsetTop - options.offsetTop
-    const bottom = top + option.offsetHeight
-    if (center) options.scrollTop = top - (options.clientHeight - option.offsetHeight) / 2
-    else if (top < options.scrollTop) options.scrollTop = top
-    else if (bottom > options.scrollTop + options.clientHeight) options.scrollTop = bottom - options.clientHeight
-  }
+    trigger.setAttribute('aria-controls', menu.id)
+    clear.setAttribute('aria-label', 'Сбросить выбор — ' + title)
+    menu.setAttribute('aria-label', title)
+    menu.querySelector('strong').textContent = title
+    menu.style.setProperty('--sheet-height', (154 + entries.length * 50) + 'px')
+    search.placeholder = placeholder
+    search.setAttribute('aria-label', placeholder)
+    search.setAttribute('aria-controls', options.id)
+    options.setAttribute('aria-label', title)
+    let currentKey
+    let activeOption
 
-  function filterPeople() {
-    const term = normalize(search.value)
-    const list = document.createDocumentFragment()
-    participants.forEach((person, index) => {
-      const labels = [person.name, person.handle, ...person.aliases]
-      if (!labels.some(label => normalize(label || '').includes(term))) return
-      const option = document.createElement('button')
-      option.type = 'button'
-      option.id = 'recap-option-' + index
-      option.tabIndex = -1
-      option.setAttribute('role', 'option')
-      option.setAttribute('aria-selected', String(selected?.key === (person.handle || person.name)))
-      option.textContent = person.name
-      if (person.handle) {
-        const nick = document.createElement('small')
-        nick.textContent = person.handle
-        option.append(nick)
+    function display(key) {
+      const entry = entries.find(item => item.key === key)
+      currentKey = entry?.key
+      value.textContent = entry ? [entry.label, entry.detail].filter(Boolean).join(' · ') : title
+      clear.hidden = currentKey === defaultKey
+      value.toggleAttribute('data-selected', !clear.hidden)
+      trigger.setAttribute('aria-label', entry ? title + ', ' + value.textContent : title)
+    }
+
+    function choose(key) {
+      display(key)
+      onSelect(currentKey)
+    }
+
+    function setActive(option, center = false) {
+      activeOption?.removeAttribute('data-active')
+      activeOption = option
+      if (!option) {
+        search.removeAttribute('aria-activedescendant')
+        return
       }
-      option.addEventListener('click', () => {
-        closePicker()
-        choosePerson(person)
-      })
-      list.append(option)
-    })
-    options.replaceChildren(list)
-    get('recap-empty').hidden = Boolean(options.childElementCount)
-    const current = term ? null : options.querySelector('[aria-selected=true]')
-    setActive(current || options.firstElementChild, true)
-  }
-
-  function positionMenu() {
-    if (!menu.open || mobile.matches) return
-    const bounds = trigger.getBoundingClientRect()
-    const below = innerHeight - bounds.bottom
-    const above = below < 380 && bounds.top > below
-    menu.toggleAttribute('data-above', above)
-    menu.style.setProperty('--available-height', Math.max(150, (above ? bounds.top : below) - 16) + 'px')
-  }
-
-  function openPicker() {
-    if (menu.open) return
-    trigger.setAttribute('aria-expanded', 'true')
-    search.value = ''
-    if (mobile.matches) menu.showModal()
-    else menu.show()
-    positionMenu()
-    filterPeople()
-    if (!mobile.matches) search.focus({ preventScroll: true })
-  }
-
-  function closePicker(restoreFocus = true) {
-    if (!menu.open) return
-    menu.close()
-    trigger.setAttribute('aria-expanded', 'false')
-    search.value = ''
-    if (restoreFocus) trigger.focus({ preventScroll: true })
-  }
-
-  trigger.addEventListener('click', () => menu.open ? closePicker() : openPicker())
-  trigger.addEventListener('keydown', event => {
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault()
-      openPicker()
+      option.setAttribute('data-active', '')
+      search.setAttribute('aria-activedescendant', option.id)
+      const top = option.offsetTop - options.offsetTop
+      const bottom = top + option.offsetHeight
+      if (center) options.scrollTop = top - (options.clientHeight - option.offsetHeight) / 2
+      else if (top < options.scrollTop) options.scrollTop = top
+      else if (bottom > options.scrollTop + options.clientHeight) options.scrollTop = bottom - options.clientHeight
     }
-  })
-  search.addEventListener('input', filterPeople)
-  clear.addEventListener('click', () => {
-    closePicker()
-    choosePerson()
-    trigger.focus({ preventScroll: true })
-  })
-  get('recap-close').addEventListener('click', () => closePicker())
-  menu.addEventListener('cancel', event => {
-    event.preventDefault()
-    closePicker()
-  })
-  menu.addEventListener('keydown', event => {
-    if (event.isComposing) return
-    if (event.key === 'Escape') {
+
+    function filterOptions() {
+      const term = normalize(search.value)
+      const list = document.createDocumentFragment()
+      entries.forEach((entry, index) => {
+        const labels = [entry.label, entry.detail, ...(entry.aliases || [])]
+        if (!labels.some(label => normalize(label || '').includes(term))) return
+        const option = document.createElement('button')
+        option.type = 'button'
+        option.id = id + '-option-' + index
+        option.tabIndex = -1
+        option.setAttribute('role', 'option')
+        option.setAttribute('aria-selected', String(currentKey === entry.key))
+        option.textContent = entry.label
+        if (entry.detail) {
+          const nick = document.createElement('small')
+          nick.textContent = entry.detail
+          option.append(nick)
+        }
+        option.addEventListener('click', () => {
+          closePicker()
+          choose(entry.key)
+        })
+        list.append(option)
+      })
+      options.replaceChildren(list)
+      empty.hidden = Boolean(options.childElementCount)
+      const current = term ? null : options.querySelector('[aria-selected=true]')
+      setActive(current || options.firstElementChild, true)
+    }
+
+    function positionMenu() {
+      if (!menu.open || mobile.matches) return
+      const bounds = trigger.getBoundingClientRect()
+      const below = innerHeight - bounds.bottom
+      const above = below < 380 && bounds.top > below
+      menu.toggleAttribute('data-above', above)
+      menu.style.setProperty('--available-height', Math.max(150, (above ? bounds.top : below) - 16) + 'px')
+    }
+
+    function openPicker() {
+      if (menu.open) return
+      trigger.setAttribute('aria-expanded', 'true')
+      search.value = ''
+      if (mobile.matches) menu.showModal()
+      else menu.show()
+      positionMenu()
+      filterOptions()
+      if (!mobile.matches) search.focus({ preventScroll: true })
+    }
+
+    function closePicker(restoreFocus = true) {
+      if (!menu.open) return
+      menu.close()
+      trigger.setAttribute('aria-expanded', 'false')
+      search.value = ''
+      if (restoreFocus) trigger.focus({ preventScroll: true })
+    }
+
+    trigger.addEventListener('click', () => menu.open ? closePicker() : openPicker())
+    trigger.addEventListener('keydown', event => {
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        openPicker()
+      }
+    })
+    search.addEventListener('input', filterOptions)
+    clear.addEventListener('click', () => {
+      closePicker()
+      choose(defaultKey)
+      trigger.focus({ preventScroll: true })
+    })
+    close.addEventListener('click', () => closePicker())
+    menu.addEventListener('cancel', event => {
       event.preventDefault()
       closePicker()
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      if (!activeOption) return
-      const down = event.key === 'ArrowDown'
-      setActive(down ? activeOption.nextElementSibling || options.firstElementChild
-        : activeOption.previousElementSibling || options.lastElementChild)
-    } else if (event.key === 'Enter' && (event.target === search || event.target === menu)) {
-      event.preventDefault()
-      activeOption?.click()
+    })
+    menu.addEventListener('keydown', event => {
+      if (event.isComposing) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closePicker()
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        if (!activeOption) return
+        const down = event.key === 'ArrowDown'
+        setActive(down ? activeOption.nextElementSibling || options.firstElementChild
+          : activeOption.previousElementSibling || options.lastElementChild)
+      } else if (event.key === 'Enter' && (event.target === search || event.target === menu)) {
+        event.preventDefault()
+        activeOption?.click()
+      }
+    })
+    menu.addEventListener('click', event => {
+      if (event.target === menu && event.clientY < menu.getBoundingClientRect().top) closePicker()
+    })
+    document.addEventListener('pointerdown', event => {
+      if (!picker.contains(event.target)) closePicker(false)
+    })
+    document.addEventListener('focusin', event => {
+      if (!picker.contains(event.target)) closePicker(false)
+    })
+    mobile.addEventListener('change', () => closePicker())
+    window.addEventListener('resize', positionMenu)
+    display(defaultKey)
+    return { choose, display }
+  }
+
+  const participantPicker = setupPicker({
+    picker: get('recap-picker'),
+    id: 'recap',
+    title: 'Выберите участника',
+    placeholder: 'Имя или @ник',
+    entries: participants.map(person => ({
+      key: person.handle || person.name, label: person.name, detail: person.handle, aliases: person.aliases,
+    })),
+    onSelect: key => choosePerson(participants.find(person => (person.handle || person.name) === key)),
+  })
+
+  function enhanceSelect(select) {
+    const id = select.id
+    let picker = get(id + '-picker')
+    if (!picker) {
+      const label = select.closest('label')
+      const field = document.createElement('div')
+      field.className = 'report-field'
+      picker = document.createElement('div')
+      picker.id = id + '-picker'
+      picker.className = 'report-picker'
+      label.before(field)
+      label.htmlFor = id + '-trigger'
+      select.hidden = true
+      field.append(label, select, picker)
     }
-  })
-  menu.addEventListener('click', event => {
-    if (event.target === menu && event.clientY < menu.getBoundingClientRect().top) closePicker()
-  })
-  document.addEventListener('pointerdown', event => {
-    if (!picker.contains(event.target)) closePicker(false)
-  })
-  document.addEventListener('focusin', event => {
-    if (!picker.contains(event.target)) closePicker(false)
-  })
-  mobile.addEventListener('change', () => closePicker())
-  window.addEventListener('resize', positionMenu)
+    const title = id === 'manufacturer' ? 'Производитель' :
+      id === 'people-sort' ? 'Сортировка участников' : 'Сортировка товаров'
+    const control = setupPicker({
+      picker, id, title,
+      placeholder: id === 'manufacturer' ? 'Найти производителя' : 'Поиск по вариантам',
+      entries: Array.from(select.options, option => ({ key: option.value, label: option.textContent })),
+      defaultKey: select.options[0].value,
+      onSelect: key => {
+        select.value = key
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+      },
+    })
+    control.display(select.value)
+    select.addEventListener('change', () => control.display(select.value))
+  }
+
+  document.querySelectorAll('select').forEach(enhanceSelect)
   previous.addEventListener('click', () => showCard(step - 1))
   next.addEventListener('click', () => showCard(step + 1))
   canvas.addEventListener('touchstart', event => {
@@ -218,7 +293,7 @@
     if (!button && !event.target.closest('.recap-jump')) return
     event.preventDefault()
     if (button) {
-      choosePerson(participants.find(person => (person.handle || person.name) === button.dataset.openRecap))
+      participantPicker.choose(button.dataset.openRecap)
       if (!selected) status.textContent = 'У этого участника нет заказов за 2026 год.'
     }
     get('year-recap').scrollIntoView()
