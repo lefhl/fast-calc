@@ -77,9 +77,9 @@ html = insert(html, download, '      <a class="recap-jump" href="#year-recap">Т
 const products = '    <h3>Товары участника</h3>'
 const recapButton = '    <button type="button" class="recap-person-button" data-open-recap="${escape(person.handle || person.name)}">Итоги 2026 года</button>\n'
 html = insert(html, products, recapButton + products)
-const method = '    <div class="panel method">\n      <ul>'
-html = insert(html, method, method + `
-        <li><strong>Карточки года.</strong> Сравниваем заказы за 2026 год по всем производителям. Место в категории зависит от суммарного веса заказанных товаров. Для сырков по 90 г считаем штуки. В сейтан Seisei включены обычные и двойные упаковки, а также спешл с нори. Для карточки «Твой почерк» ищем пару или тройку товаров, которая встретилась в одном заказе только у одного участника. Если указано количество, учитываем и его.</li>`)
+html = html.replace(/ *<div class="panel method">[\s\S]*?<\/div>\n?/, '')
+  .replace(/^\.method[^\n]*\n/gm, '')
+  .replace('Источники и подсчёт', 'Источники')
 const originalDownload = `if (!["http:","https:"].includes(location.protocol)) {
   const snapshot = "<!doctype html>\\n" + document.documentElement.outerHTML;
   get("download-html").href = URL.createObjectURL(new Blob([snapshot], {type:"text/html;charset=utf-8"}));
