@@ -1,92 +1,123 @@
+.recap-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 43%);
+  grid-template-rows: 1fr auto;
+  column-gap: clamp(24px, 5vw, 70px);
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid #c4ceb4;
+  border-radius: 22px;
+  background: #e4ead6;
+  color: var(--forest);
+}
+.recap-chooser {
+  align-self: center;
+  min-width: 0;
+}
+#recap-title {
+  font-size: clamp(36px, 4.3vw, 52px);
+  text-wrap: balance;
+}
 .recap-controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  max-width: 42rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+  margin-top: 27px;
 }
-
-.recap-controls label {
-  display: grid;
-  gap: .35rem;
-  font-weight: 700;
+.recap-controls label { min-width: 0; font-size: 14px; font-weight: 650; }
+.recap-controls input, .recap-controls select {
+  display: block;
+  margin-top: 6px;
+  font-weight: 450;
+  background: #fffef7;
+  height: 46px;
+  text-overflow: ellipsis;
 }
-
-.recap-controls input, .recap-controls select { min-width: 0; }
-
-.recap-status { color: var(--quiet); margin-block: .65rem; }
-
-.recap-card {
+#recap-status:not(:empty) { margin-top: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+#recap-intro { margin-top: 24px; max-width: 37ch; font-size: 18px; text-wrap: pretty; }
+.recap-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.recap-stage {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
   position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: end;
-  min-height: 16rem;
-  margin-top: 1rem;
-  padding: clamp(1rem, 4vw, 3rem);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  color: var(--forest);
-  background: #e9eddd;
-  overflow-wrap: anywhere;
 }
-
-.recap-card::before,
-.recap-card::after {
-  position: absolute;
-  z-index: -1;
-  right: -5rem;
-  top: -8rem;
-  width: clamp(12rem, 40vw, 25rem);
-  aspect-ratio: 1;
-  border: 1px solid currentColor;
-  border-radius: 45%;
+#recap-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 15px;
+  box-shadow: 0 8px 18px #182b1f1c, 0 2px 2px #182b1f16;
+  touch-action: pan-y pinch-zoom;
+}
+#recap-chapters:not(:empty) { margin-top: 22px; border-top: 1px solid #afbea4; }
+#recap-chapters button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 9px 4px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #afbea4;
+  background: transparent;
+  font: 550 16px/1.15 system-ui, sans-serif;
+}
+#recap-chapters button::before {
   content: "";
-  opacity: .17;
-  transform: rotate(-25deg);
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid;
+  border-radius: 50%;
 }
-
-.recap-card::after { transform: translate(-14%, 20%) rotate(23deg); }
-.recap-card[data-step="0"] { background: var(--forest); color: #f3f7e9; }
-.recap-card[data-step="1"] { background: var(--lime); }
-.recap-card[data-step="2"] { background: #f4e5d6; }
-.recap-card[data-step="3"] { background: #e0ecea; }
-
-#recap-name {
-  margin-bottom: 1.3rem;
-  font-size: .9rem;
+#recap-chapters button[aria-current=true] { font-weight: 800; }
+#recap-chapters button[aria-current=true]::before { background: var(--forest); }
+#recap-chapters button[aria-current=true]::after { content: "→"; margin-left: auto; font-size: 20px; }
+#recap-chapters button:hover { background: #f9f9e460; }
+#recap-actions, .recap-navigation { display: flex; align-items: center; gap: 12px; }
+#recap-actions { padding-top: 26px; justify-content: space-between; flex-wrap: wrap; }
+#recap-actions button, .recap-person-button {
+  min-height: 46px;
+  border: 1px solid var(--forest);
   font-weight: 700;
-}
-
-#recap-card-title { font-size: 1rem; font-weight: 700; }
-
-#recap-card-value {
-  margin-block: .35rem;
-  font: 500 clamp(2.3rem, 7vw, 5.1rem)/1.02 var(--display);
-  letter-spacing: -.04em;
-}
-
-#recap-card-caption { max-width: 47ch; }
-.recap-actions, .recap-navigation { display: flex; align-items: center; gap: .65rem; }
-.recap-actions { margin-top: .65rem; justify-content: space-between; flex-wrap: wrap; }
-.recap-navigation { flex-wrap: wrap; }
-
-.recap-actions button, .recap-person-button {
-  min-height: 44px;
-  padding: .45rem .8rem;
-  border: 1px solid var(--line);
-  border-radius: 7px;
   color: var(--forest);
-  background: var(--surface);
-  font-weight: 700;
+  background: none;
 }
-
-.recap-actions button:disabled { opacity: .5; cursor: default; }
-.recap-actions button:hover:not(:disabled), .recap-person-button:hover { background: var(--lime); }
-.recap-person-button { margin-top: .7rem; }
-.recap-jump { display: inline-block; margin: .5rem .65rem .5rem 0; color: var(--forest); font-weight: 700; }
-
-@media (max-width: 480px) {
-  .recap-controls { grid-template-columns: 1fr; }
-  .recap-card { min-height: 15rem; }
+#recap-actions button:disabled { opacity: .4; cursor: default; }
+.recap-navigation button { font-size: 23px; width: 46px; border-radius: 50%; line-height: 1; }
+#recap-step { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#recap-actions #recap-share, .recap-person-button {
+  padding: 9px 18px;
+  border-radius: 24px;
+  color: var(--surface);
+  background: var(--forest);
 }
+#recap-actions #recap-share:hover, .recap-person-button:hover { background: var(--green); }
+.recap-navigation button:hover:enabled { background: var(--surface); }
+.recap-person-button { margin-top: 12px; }
+.recap-jump { display: inline-block; padding-right: 15px; font-weight: 700; color: var(--forest); }
+@media (max-width: 870px) {
+  .recap-shell { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+  .recap-stage { grid-column: auto; grid-row: auto; margin: 16px auto 0; width: min(100%, 408px); }
+  .recap-chooser, #recap-actions { width: min(100%, 495px); margin-inline: auto; }
+  #recap-actions { padding-top: 15px; max-width: 408px; }
+  #recap-chapters { display: none; }
+  #recap-intro { font-size: 16px; margin-top: 12px; }
+  .recap-controls { margin-top: 15px; }
+}
+@media (max-width: 500px) {
+  .recap-shell { padding: 21px 0 16px; }
+  .recap-stage { margin-top: 12px; }
+  #recap-title { font-size: clamp(26px, 7.3vw, 35px); }
+  .recap-chooser, #recap-actions { padding-inline: 12px; }
+  .recap-controls { gap: 8px; }
+  #recap-status:not(:empty) { margin-top: 10px; font-size: 14px; }
+  #recap-actions, .recap-navigation { gap: 7px; font-size: 14px; }
+  #recap-actions #recap-share { padding-inline: 12px; }
+  #recap-card { border-radius: 0; box-shadow: none; }
+}
+@media (max-width: 360px) {
+  #recap-actions #recap-share { width: 100%; }
+  .recap-navigation { margin: auto; }
+}
+@media print { .recap-controls, #recap-actions, #recap-chapters { display: none; } }

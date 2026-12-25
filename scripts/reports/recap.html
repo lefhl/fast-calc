@@ -1,33 +1,30 @@
 <section id="year-recap" class="section recap" aria-labelledby="recap-title">
-  <header class="section-head">
-    <div>
-      <p class="kicker">2026</p>
+  <div class="recap-shell">
+    <div class="recap-chooser">
       <h2 id="recap-title" tabindex="-1">Твой год в закупках</h2>
-    </div>
-  </header>
-  <div class="recap-controls">
-    <label for="recap-search">Имя или ник
-      <input id="recap-search" type="search" autocomplete="off" placeholder="Найти участника">
-    </label>
-    <label for="recap-person">Участник
-      <select id="recap-person"></select>
-    </label>
-  </div>
-  <p id="recap-status" class="recap-status" role="status"></p>
-  <div id="recap-story" hidden>
-    <div id="recap-card" class="recap-card" aria-live="polite">
-      <p id="recap-name"></p>
-      <h3 id="recap-card-title"></h3>
-      <p id="recap-card-value"></p>
-      <p id="recap-card-caption"></p>
-    </div>
-    <div class="recap-actions">
-      <div class="recap-navigation" role="group" aria-label="Карточки года">
-        <button type="button" id="recap-previous">Назад</button>
-        <span id="recap-step"></span>
-        <button type="button" id="recap-next">Дальше</button>
+      <div class="recap-controls">
+        <label>Имя или ник
+          <input id="recap-search" type="search" autocomplete="off" placeholder="Найти себя">
+        </label>
+        <label>Участник
+          <select id="recap-person"></select>
+        </label>
       </div>
-      <button type="button" id="recap-share">Скачать карточку PNG</button>
+      <p id="recap-status" role="status"></p>
+      <p id="recap-intro">Кому досталась сырковая корона? У кого в каждом заказе тофу? Выбери своё имя, чтобы открыть личную подборку за 2026 год.</p>
+      <div id="recap-chapters" role="group" aria-label="Сюжеты года"></div>
+    </div>
+    <div class="recap-stage">
+      <canvas id="recap-card" width="1080" height="1350" aria-hidden="true"></canvas>
+      <div id="recap-description" class="recap-sr" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <div id="recap-actions" hidden>
+      <div class="recap-navigation" role="group" aria-label="Карточки года">
+        <button type="button" id="recap-previous" aria-label="Предыдущая карточка">←</button>
+        <span id="recap-step"></span>
+        <button type="button" id="recap-next" aria-label="Следующая карточка">→</button>
+      </div>
+      <button type="button" id="recap-share" disabled>↓ Скачать PNG</button>
     </div>
   </div>
 </section>
